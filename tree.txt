@@ -1,0 +1,54 @@
+📊 ATTENDANCE MODULE
+│
+├── 📋 DASHBOARD
+│   └── Attendance Dashboard
+│
+├── ⚙️ OPERATION
+│   ├── Daily Attendance
+│   ├── Upload Attendance Data
+│   ├── Attendance Approval
+│   ├── OT Calculation
+│   ├── Break Time Reconciliation
+│   ├── Multiple Check In/Out
+│   ├── Attendance Deletion
+│   └── Overtime Pre-approval
+│
+├── 📅 ROSTERING
+│   ├── Shift Setup
+│   ├── Roster Eligible Employee
+│   ├── Roster Setup
+│   ├── Roster Attendance Reconciliation
+│   ├── Roster Plan Modification
+│   └── Shift Swap Request
+│
+├── 📊 REPORTS
+│   ├── Attendance
+│   ├── Month Wise Attendance
+│   ├── Employee Job Card
+│   ├── Employee Attendance Analysis
+│   ├── Attendance History
+│   ├── Monthly Attendance Summary
+│   ├── Extra Work Days Report
+│   ├── Attendance Reconciliation
+│   ├── Overtime Report
+│   ├── Attendance Policy Mapping Report
+│   ├── Employee Break Times
+│   ├── Multiple Check In/Out Report
+│   ├── Roster Schedule Report
+│   ├── Continuous Absent Report
+│   ├── Attendance Percentage Rank
+│   └── Overtime Policy Mapping Report
+│
+└── ⚙️ SETTINGS
+    ├── Attendance Policy
+    ├── Policy Mapping
+    ├── Holiday Setup
+    ├── Flag Setup
+    ├── RF ID Setup
+    ├── Deduction Policy
+    ├── Over Time Policy
+    ├── Eligible Employee
+    ├── OT Policy Mapping
+    ├── Hotspot
+    ├── Attendance Configuration
+    └── Attendance Devices

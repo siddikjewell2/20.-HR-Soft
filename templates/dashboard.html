@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PiHR Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f5f7fb; min-height: 100vh; }
+        
+        /* Preloader */
+        #preloader {
+            position: fixed; inset: 0; z-index: 99999; background: #ffffff;
+            display: flex; align-items: center; justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        #preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .main_loader {
+            display: flex; align-items: center; justify-content: space-around;
+            width: 120px; height: 60px; position: relative;
+        }
+        .main_loader_dot {
+            width: 20px; height: 20px; border-radius: 50%;
+            animation: dot-bounce 0.5s cubic-bezier(0.49, 0, 0.89, 0.74) infinite alternate;
+        }
+        .main_loader_dot:nth-child(1) { background: #3866ff; animation-delay: 0.05s; }
+        .main_loader_dot:nth-child(2) { background: #ffb61b; animation-delay: 0.25s; }
+        .main_loader_dot:nth-child(3) { background: #7461f4; animation-delay: 0.45s; }
+        @keyframes dot-bounce {
+            0% { transform: translateY(0px); height: 20px; width: 20px; }
+            100% { transform: translateY(50px); height: 18px; width: 22px; }
+        }
+
+        .navbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; height: 72px; background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 50;
+        }
+        .navbar-left { display: flex; align-items: center; gap: 20px; }
+        .navbar-left .logo { height: 40px; width: auto; object-fit: contain; }
+        .navbar-menu { display: flex; gap: 28px; font-size: 14px; font-weight: 500; color: #344054; }
+        .navbar-menu span { cursor: pointer; padding: 6px 0; border-bottom: 2px solid transparent; transition: 0.2s; }
+        .navbar-menu span:hover, .navbar-menu span.active { color: #3866FF; border-bottom-color: #3866FF; }
+        .navbar-right { display: flex; align-items: center; gap: 16px; }
+        .navbar-right i { font-size: 18px; color: #667085; cursor: pointer; }
+        .navbar-right .avatar {
+            width: 36px; height: 36px; border-radius: 50%; background: #e0e7ff;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 600; color: #3866FF; cursor: pointer;
+        }
+        .navbar-right .badge-icon { position: relative; }
+        .navbar-right .badge-icon .badge {
+            position: absolute; top: -4px; right: -6px; background: #f04438;
+            color: white; font-size: 10px; border-radius: 50%; width: 18px; height: 18px;
+            display: flex; align-items: center; justify-content: center; font-weight: 700;
+        }
+
+        .alert-banner {
+            background: #fef3f2; border: 1px solid #fda29b; border-radius: 10px;
+            padding: 12px 24px; margin: 16px 24px 0 24px;
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+        }
+        .alert-banner .left { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #b42318; }
+        .alert-banner .left i { font-size: 18px; }
+        .alert-banner .left strong { font-weight: 700; }
+        .alert-banner .btn-contact { background: #3866FF; color: white; border: none; padding: 6px 20px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+        .welcome-header {
+            background: linear-gradient(135deg, #496CDF 0%, #7160EF 100%);
+            border-radius: 14px; margin: 20px 24px; padding: 20px 28px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+        }
+        .welcome-header h2 { font-size: 22px; font-weight: 700; color: white; }
+        .welcome-header p { font-size: 14px; color: rgba(255,255,255,0.9); margin-top: 2px; }
+        .welcome-header .actions i { background: rgba(255,255,255,0.15); padding: 10px; border-radius: 8px; font-size: 16px; color: white; cursor: pointer; margin-left: 8px; }
+
+        .cards-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+            padding: 0 24px; margin-bottom: 24px;
+        }
+        .card-item {
+            background: white; border-radius: 14px; padding: 18px 20px;
+            display: flex; align-items: center; gap: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: 0.2s; cursor: pointer;
+        }
+        .card-item:hover { box-shadow: 0 6px 20px rgba(42, 100, 216, 0.1); }
+        .card-item .icon {
+            width: 48px; height: 48px; background: #f0f4ff; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; color: #3866FF; flex-shrink: 0;
+        }
+        .card-item .info h4 { font-size: 13px; font-weight: 500; color: #667085; }
+        .card-item .info .value { font-size: 26px; font-weight: 700; color: #1d2939; }
+
+        .two-col { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; padding: 0 24px; margin-bottom: 24px; }
+        .panel { background: white; border-radius: 14px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .panel-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f0f2f5; padding-bottom: 12px; margin-bottom: 16px; }
+        .panel-header h3 { font-size: 18px; font-weight: 600; }
+        .panel-header .filter { font-size: 13px; color: #98A2B3; cursor: pointer; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        table th { text-align: left; font-weight: 600; color: #667085; font-size: 12px; padding: 10px 6px; border-bottom: 1px solid #f0f2f5; }
+        table td { padding: 12px 6px; border-bottom: 1px solid #f5f6fa; color: #344054; }
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 30px; font-size: 12px; font-weight: 500; }
+        .status-badge.absent { background: #fef3f2; color: #b42318; }
+        .status-badge.extreme { background: #fef6e6; color: #b54708; }
+        .status-badge.delay { background: #fffaeb; color: #b58604; }
+        .status-badge.present { background: #ecfdf3; color: #027a48; }
+        .avatar-stack { display: flex; align-items: center; gap: 10px; }
+        .avatar-stack img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+        .avatar-stack .name { font-weight: 500; color: #1d2939; }
+        .avatar-stack .sub { font-size: 12px; color: #98A2B3; }
+        .leave-badge { background: #f5f8ff; padding: 2px 14px; border-radius: 30px; font-size: 13px; font-weight: 500; }
+
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+        .calendar-grid .day { padding: 8px 4px; text-align: center; font-size: 14px; border-radius: 6px; background: #fafbfc; border: 1px solid #eef1f4; }
+        .calendar-grid .day.highlight { background: #c1d0ff; }
+
+        .pie-wrapper { display: flex; align-items: center; gap: 30px; justify-content: center; padding: 10px 0; }
+        .pie { width: 130px; height: 130px; border-radius: 50%; position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .pie::after { content: ''; position: absolute; width: 70px; height: 70px; background: white; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .pie-legend { font-size: 13px; line-height: 2; }
+        .pie-legend .dot { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 8px; }
+
+        .notice-item { padding: 12px; background: #f9fafb; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .notice-item .title { font-weight: 600; font-size: 14px; }
+        .notice-item .meta { font-size: 12px; color: #98A2B3; }
+        .notice-item .download { color: #3866FF; cursor: pointer; font-size: 16px; }
+
+        .bar-chart-container { height: 160px; display: flex; align-items: flex-end; justify-content: space-around; padding: 0 8px; }
+        .bar-group { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+        .bar-group .bars { display: flex; gap: 3px; align-items: flex-end; height: 130px; }
+        .bar-group .bars .bar { width: 10px; border-radius: 3px 3px 0 0; min-height: 4px; transition: height 0.5s ease; }
+        .bar-group .label { font-size: 9px; color: #98A2B3; }
+        .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 12px; color: #344054; }
+        .chart-legend .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+
+        .footer { text-align: center; font-size: 12px; color: #667085; padding: 20px 24px 16px; border-top: 1px solid #eef1f4; margin-top: 24px; }
+        .footer a { color: #3866FF; text-decoration: none; }
+        .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 20px; color: #98A2B3; gap: 12px; }
+        .empty-state i { font-size: 48px; opacity: 0.3; }
+
+        @media (max-width: 1200px) { .cards-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 992px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } .two-col { grid-template-columns: 1fr; } .navbar-menu { display: none; } }
+        @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } .alert-banner { flex-direction: column; align-items: flex-start; } .welcome-header { flex-direction: column; align-items: flex-start; } }
+    </style>
+</head>
+<body>
+
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="main_loader">
+            <div class="main_loader_dot"></div>
+            <div class="main_loader_dot"></div>
+            <div class="main_loader_dot"></div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" style="display:none;">
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="navbar-left">
+                <i class="fas fa-bars" style="font-size:22px; color:#667085; cursor:pointer;"></i>
+                <img class="logo" src="https://d3bzmy4d3wmab2.cloudfront.net/Production/PihrDocument/appimages/default/9907b94f-acf5-40fc-9ee9-466efc8e6594.png" alt="PiHR" />
+                <div class="navbar-menu">
+                    <span class="active">Attendance</span>
+                    <span>Leave</span>
+                    <span>Salary</span>
+                    <span>Employee</span>
+                    <span>Settings</span>
+                </div>
+            </div>
+            <div class="navbar-right">
+                <i class="fas fa-search hide-mobile"></i>
+                <div class="badge-icon hide-mobile">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge" id="notifBadge">0</span>
+                </div>
+                <i class="fas fa-bookmark hide-mobile"></i>
+                <i class="fas fa-heart hide-mobile"></i>
+                <div class="avatar" id="userAvatar">A</div>
+            </div>
+        </nav>
+
+        <!-- Alert -->
+        <div class="alert-banner" id="alertBanner">
+            <div class="left">
+                <i class="fas fa-circle-exclamation"></i>
+                <span id="alertMsg">Loading system status...</span>
+            </div>
+            <button class="btn-contact">Contact us</button>
+        </div>
+
+        <!-- Welcome -->
+        <div class="welcome-header">
+            <div>
+                <h2 id="welcomeTitle">Welcome Back</h2>
+                <p id="welcomeSub">Hey Admin! Wishing you a day filled with joy!</p>
+            </div>
+            <div class="actions">
+                <i class="fas fa-expand"></i>
+                <i class="fas fa-cog"></i>
+                <i class="fas fa-print"></i>
+                <i class="fas fa-download"></i>
+            </div>
+        </div>
+
+        <!-- Cards -->
+        <div class="cards-grid" id="cardsContainer"></div>
+
+        <!-- Two Column -->
+        <div class="two-col">
+            <div class="panel">
+                <div class="panel-header"><h3>Quick View</h3><span class="filter"><i class="fas fa-search"></i></span></div>
+                <div id="quickView"></div>
+            </div>
+            <div class="panel">
+                <div class="panel-header"><h3>Claim Amount</h3><span class="filter">Last 3 Months</span></div>
+                <div id="claimAmount"></div>
+            </div>
+        </div>
+
+        <!-- Attendance Summary -->
+        <div class="panel" style="margin:0 24px 24px 24px;">
+            <div class="panel-header">
+                <h3>Attendance Summary</h3>
+                <span class="filter" id="summaryRange">Loading...</span>
+            </div>
+            <div id="summaryChart"></div>
+        </div>
+
+        <!-- Two Column: Notice + Leave -->
+        <div class="two-col">
+            <div class="panel">
+                <div class="panel-header"><h3>Notice</h3></div>
+                <div id="notices"></div>
+            </div>
+            <div class="panel">
+                <div class="panel-header"><h3>Current Leave Balance</h3><span class="filter"><i class="fas fa-search"></i></span></div>
+                <div id="leaveBalance"></div>
+            </div>
+        </div>
+
+        <!-- Two Column: Missed + Calendar + Task -->
+        <div class="two-col">
+            <div class="panel">
+                <div class="panel-header"><h3>Attendance Missed</h3><span class="filter" id="missedRange">Loading...</span></div>
+                <div id="missedAttendance"></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:20px;">
+                <div class="panel">
+                    <div class="panel-header"><h3>Leave Calendar</h3><span class="filter" id="calMonth">July 2026</span></div>
+                    <div id="calendar"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header"><h3>Task Status Overview</h3></div>
+                    <div id="taskStatus"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            For support please call +8809606881188 or mail : support@pihr.xyz<br/>
+            @2026 Developed &amp; Maintained by <a href="http://www.vivasoftltd.com" target="_blank">Vivasoft Limited</a>
+        </div>
+    </div>
+
+    <script>
+        // Data from Flask
+        const data = {{ data|tojson|safe }};
+
+        function renderDashboard() {
+            // User
+            if (data.user && data.user.data) {
+                const u = data.user.data;
+                document.getElementById('welcomeTitle').textContent = `Welcome ${u.full_name || 'Back'}`;
+                document.getElementById('welcomeSub').textContent = `Hey ${u.first_name || 'Admin'}! Wishing you a day filled with joy!`;
+                if (u.profile_image) {
+                    document.getElementById('userAvatar').innerHTML = `<img src="${u.profile_image}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;" />`;
+                }
+                if (u.payment_due) {
+                    document.getElementById('alertMsg').innerHTML = `Your payment is due. <strong>Your Service will be deactivated in ${u.payment_due_days || 7} days</strong>`;
+                } else {
+                    document.getElementById('alertBanner').style.display = 'none';
+                }
+            }
+
+            // Notifications
+            if (data.notifications && data.notifications.data) {
+                document.getElementById('notifBadge').textContent = data.notifications.data.length || 0;
+            }
+
+            // Cards
+            if (data.cards && data.cards.data) {
+                const icons = {
+                    'On leave today': 'fa-calendar-day',
+                    'On leave tomorrow': 'fa-calendar-plus',
+                    'Pending Leave Application': 'fa-file-pen',
+                    'Pending Break Time Recon.': 'fa-clock',
+                    'Upcoming Birthdays': 'fa-cake-candles',
+                    'Pending Attendance Approval': 'fa-check-circle',
+                    'Monthly Claim Amount': 'fa-file-invoice-dollar',
+                    'Monthly Disburse Amount': 'fa-hand-holding-dollar',
+                    'Pending Attendance Recon.': 'fa-rotate',
+                    'On visit today': 'fa-people-arrows',
+                    'On visit tomorrow': 'fa-people-arrows',
+                    'Pending Visit Application': 'fa-file-signature',
+                    'On Break Now': 'fa-mug-saucer',
+                    'Status To Be Effective': 'fa-hourglass-half',
+                    'Pending Advance Salary': 'fa-money-bill-trend-up',
+                    'Pending Profile Image': 'fa-image'
+                };
+                let html = '';
+                data.cards.data.forEach(c => {
+                    html += `
+                        <div class="card-item">
+                            <div class="icon"><i class="fas ${icons[c.title] || 'fa-circle'}"></i></div>
+                            <div class="info"><h4>${c.title}</h4><div class="value">${c.value || 0}</div></div>
+                        </div>
+                    `;
+                });
+                document.getElementById('cardsContainer').innerHTML = html;
+            }
+
+            // Quick View
+            if (data.today_attendance && data.today_attendance.data && data.today_attendance.data.length > 0) {
+                let html = `<table><thead><tr><th>Name</th><th>Designation</th><th>In Time</th><th>Out Time</th><th>Status</th></tr></thead><tbody>`;
+                data.today_attendance.data.forEach(e => {
+                    const cls = (e.status || 'Absent').toLowerCase().replace(' ', '');
+                    html += `
+                        <tr>
+                            <td>
+                                <div class="avatar-stack">
+                                    <img src="${e.profile_image || 'https://ik.imagekit.io/bwh9zd8ujsy/user.png'}" />
+                                    <div><div class="name">${e.employee_name || 'Unknown'}</div><div class="sub">${e.branch_name || 'Head Office'}</div></div>
+                                </div>
+                            </td>
+                            <td>${e.designation || 'N/A'}</td>
+                            <td>${e.in_time || '_'}</td>
+                            <td>${e.out_time || '_'}</td>
+                            <td><span class="status-badge ${cls}">${e.status || 'Absent'}</span></td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+                document.getElementById('quickView').innerHTML = html;
+            } else {
+                document.getElementById('quickView').innerHTML = `<div class="empty-state"><i class="fas fa-users"></i><span>No records</span></div>`;
+            }
+
+            // Claim
+            if (data.claim && data.claim.data) {
+                const c = data.claim.data;
+                document.getElementById('claimAmount').innerHTML = `
+                    <div style="padding:20px;text-align:center;">
+                        <div style="font-size:32px;font-weight:700;color:#1d2939;">${c.total_claim || 0}</div>
+                        <div style="color:#667085;font-size:14px;">Total Claim Amount</div>
+                        <div style="margin-top:16px;display:flex;justify-content:center;gap:20px;">
+                            <div><span style="color:#98A2B3;font-size:12px;">Pending</span><br/><span style="font-weight:600;">${c.pending || 0}</span></div>
+                            <div><span style="color:#98A2B3;font-size:12px;">Approved</span><br/><span style="font-weight:600;">${c.approved || 0}</span></div>
+                            <div><span style="color:#98A2B3;font-size:12px;">Rejected</span><br/><span style="font-weight:600;">${c.rejected || 0}</span></div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                document.getElementById('claimAmount').innerHTML = `<div class="empty-state"><i class="fas fa-chart-simple"></i><span>No Data</span></div>`;
+            }
+
+            // Attendance Summary
+            if (data.attendance_summary && data.attendance_summary.data && data.attendance_summary.data.length > 0) {
+                const s = data.attendance_summary;
+                document.getElementById('summaryRange').textContent = `${s.from_date || ''} – ${s.to_date || ''}`;
+                const colors = ['#A853B0', '#12B76A', '#F04438', '#F79009', '#FDB022', '#AFA4F9', '#75D6E0'];
+                const labels = ['Visit', 'Present', 'Absent', 'Extreme Delay', 'Delay', 'Weekend', 'Leave'];
+                let html = `<div class="bar-chart-container">`;
+                s.data.forEach(day => {
+                    html += `<div class="bar-group"><div class="bars">`;
+                    const vals = [day.visit||0, day.present||0, day.absent||0, day.extreme_delay||0, day.delay||0, day.weekend||0, day.leave||0];
+                    const maxVal = Math.max(...vals, 1);
+                    vals.forEach((v, i) => {
+                        html += `<div class="bar" style="height:${Math.max((v/maxVal)*120,4)}px;background:${colors[i]};"></div>`;
+                    });
+                    html += `</div><span class="label">${day.date || ''}</span></div>`;
+                });
+                html += `</div><div class="chart-legend">`;
+                labels.forEach((l, i) => {
+                    html += `<span><span class="dot" style="background:${colors[i]};"></span> ${l}</span>`;
+                });
+                html += `</div>`;
+                document.getElementById('summaryChart').innerHTML = html;
+            } else {
+                document.getElementById('summaryChart').innerHTML = `<div class="empty-state"><i class="fas fa-chart-bar"></i><span>No data</span></div>`;
+            }
+
+            // Notices
+            if (data.notices && data.notices.data && data.notices.data.length > 0) {
+                let html = '';
+                data.notices.data.forEach(n => {
+                    html += `
+                        <div class="notice-item">
+                            <div><div class="title">${n.title || 'Notice'}</div><div class="meta"><i class="far fa-clock"></i> ${n.date || n.created_at || ''}</div></div>
+                            <i class="fas fa-download download"></i>
+                        </div>
+                    `;
+                });
+                document.getElementById('notices').innerHTML = html;
+            } else {
+                document.getElementById('notices').innerHTML = `<div class="empty-state"><i class="fas fa-bullhorn"></i><span>No notices</span></div>`;
+            }
+
+            // Leave Balance
+            if (data.leave_balance && data.leave_balance.data && data.leave_balance.data.length > 0) {
+                let html = `<table><thead><tr><th>Name</th><th>Designation</th><th>Leave Group</th><th>Remaining</th><th>Taken</th></tr></thead><tbody>`;
+                data.leave_balance.data.forEach(e => {
+                    html += `
+                        <tr>
+                            <td>${e.employee_name || 'Unknown'}</td>
+                            <td>${e.designation || 'N/A'}</td>
+                            <td>${e.leave_group || 'Permanent'}</td>
+                            <td><span class="leave-badge">${e.remaining_leave || 0}</span></td>
+                            <td>${e.taken_leave || 0}</td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+                document.getElementById('leaveBalance').innerHTML = html;
+            } else {
+                document.getElementById('leaveBalance').innerHTML = `<div class="empty-state"><i class="fas fa-calendar-alt"></i><span>No data</span></div>`;
+            }
+
+            // Missed Attendance
+            if (data.missed_attendance && data.missed_attendance.data && data.missed_attendance.data.length > 0) {
+                const m = data.missed_attendance;
+                document.getElementById('missedRange').textContent = `${m.from_date || ''} – ${m.to_date || ''}`;
+                let html = `<table><thead><tr><th>Date</th><th>Name</th><th>In Time</th><th>Out Time</th></tr></thead><tbody>`;
+                m.data.forEach(r => {
+                    html += `
+                        <tr>
+                            <td>${r.date || r.attendance_date || ''}</td>
+                            <td>${r.employee_name || 'Unknown'}</td>
+                            <td>${r.in_time || '_'}</td>
+                            <td>${r.out_time || '_'}</td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+                document.getElementById('missedAttendance').innerHTML = html;
+            } else {
+                document.getElementById('missedAttendance').innerHTML = `<div class="empty-state"><i class="fas fa-check-circle" style="color:#12B76A;"></i><span>All recorded</span></div>`;
+            }
+
+            // Task Status
+            if (data.task_status && data.task_status.data) {
+                const t = data.task_status.data;
+                const total = t.pending + t.in_progress + t.completed || 1;
+                const pPct = ((t.pending || 0) / total * 100).toFixed(2);
+                const iPct = ((t.in_progress || 0) / total * 100).toFixed(2);
+                const cPct = ((t.completed || 0) / total * 100).toFixed(2);
+                document.getElementById('taskStatus').innerHTML = `
+                    <div class="pie-wrapper">
+                        <div class="pie" style="background: conic-gradient(#e8384f 0% ${pPct}%, #ff8c00 ${pPct}% ${parseFloat(pPct)+parseFloat(iPct)}%, #1ebea5 ${parseFloat(pPct)+parseFloat(iPct)}% 100%);"></div>
+                        <div class="pie-legend">
+                            <div><span class="dot" style="background:#e8384f;"></span> Pending<br/><span style="font-size:12px;color:#98A2B3;">${t.pending||0} (${pPct}%)</span></div>
+                            <div><span class="dot" style="background:#ff8c00;"></span> In Progress<br/><span style="font-size:12px;color:#98A2B3;">${t.in_progress||0} (${iPct}%)</span></div>
+                            <div><span class="dot" style="background:#1ebea5;"></span> Completed<br/><span style="font-size:12px;color:#98A2B3;">${t.completed||0} (${cPct}%)</span></div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                document.getElementById('taskStatus').innerHTML = `<div class="empty-state"><i class="fas fa-tasks"></i><span>No data</span></div>`;
+            }
+
+            // Calendar
+            if (data.leave_calendar && data.leave_calendar.data) {
+                const cal = data.leave_calendar.data;
+                document.getElementById('calMonth').textContent = cal.month || 'July 2026';
+                const days = cal.days || [];
+                const firstDay = cal.first_day || 3;
+                let html = `<div class="calendar-grid">`;
+                ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d => {
+                    html += `<div class="day" style="font-weight:600;color:#667085;">${d}</div>`;
+                });
+                for (let i = 0; i < firstDay; i++) html += `<div class="day"></div>`;
+                days.forEach(d => {
+                    html += `<div class="day ${d.is_today ? 'highlight' : ''}">${d.day}</div>`;
+                });
+                html += `</div>`;
+                html += `
+                    <div style="display:flex;gap:16px;margin-top:12px;font-size:12px;flex-wrap:wrap;">
+                        <span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#73e2a3;"></span> Approved</span>
+                        <span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#fac515;"></span> Pending</span>
+                        <span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#c1d0ff;"></span> Today</span>
+                        <span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#98a2b3;"></span> Holiday</span>
+                    </div>
+                `;
+                document.getElementById('calendar').innerHTML = html;
+            }
+        }
+
+        // Initialize
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('preloader').classList.add('hidden');
+                document.getElementById('dashboard').style.display = 'block';
+                renderDashboard();
+            }, 800);
+        });
+    </script>
+
+</body>
+</html>

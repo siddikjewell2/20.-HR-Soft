@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Attendance Approval - PiHR</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f7fb;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            height: 72px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .navbar-left { display: flex; align-items: center; gap: 20px; }
+        .navbar-left .logo { height: 40px; width: auto; object-fit: contain; }
+        .navbar-menu { display: flex; gap: 28px; font-size: 14px; font-weight: 500; color: #344054; }
+        .navbar-menu span { cursor: pointer; padding: 6px 0; border-bottom: 2px solid transparent; transition: 0.2s; }
+        .navbar-menu span:hover, .navbar-menu span.active { color: #3866FF; border-bottom-color: #3866FF; }
+        .navbar-right { display: flex; align-items: center; gap: 16px; }
+        .navbar-right i { font-size: 18px; color: #667085; cursor: pointer; }
+        .navbar-right .avatar {
+            width: 36px; height: 36px; border-radius: 50%; background: #e0e7ff;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 600; color: #3866FF; cursor: pointer;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            padding: 16px 24px;
+            font-size: 14px;
+            color: #667085;
+        }
+        .breadcrumb span { color: #3866FF; font-weight: 500; }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+            flex: 1;
+            width: 100%;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1d2939;
+            margin-bottom: 8px;
+        }
+        .page-subtitle {
+            color: #667085;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .stat-card .icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .stat-card .icon.pending { background: #fffaeb; color: #b58604; }
+        .stat-card .icon.approved { background: #ecfdf3; color: #027a48; }
+        .stat-card .icon.rejected { background: #fef3f2; color: #b42318; }
+        .stat-card .icon.total { background: #f0f4ff; color: #3866FF; }
+        .stat-card .info h4 { font-size: 13px; font-weight: 500; color: #667085; }
+        .stat-card .info .value { font-size: 24px; font-weight: 700; color: #1d2939; }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        .filters input, .filters select {
+            padding: 8px 14px;
+            border: 1px solid #d0d5dd;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            color: #1d2939;
+            outline: none;
+        }
+        .filters input:focus, .filters select:focus {
+            border-color: #3866FF;
+            box-shadow: 0 0 0 3px rgba(56, 102, 255, 0.1);
+        }
+        .filters .btn-search {
+            padding: 8px 20px;
+            background: #3866FF;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .filters .btn-search:hover { background: #2952d9; }
+
+        /* Table */
+        .table-container {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        table th {
+            text-align: left;
+            padding: 12px 12px;
+            background: #f9fafb;
+            font-weight: 600;
+            color: #667085;
+            font-size: 12px;
+            border-bottom: 1px solid #eef1f4;
+        }
+        table td {
+            padding: 12px 12px;
+            border-bottom: 1px solid #f5f6fa;
+            color: #344054;
+        }
+        table tr:hover td { background: #fafbff; }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-badge.pending { background: #fffaeb; color: #b58604; }
+        .status-badge.approved { background: #ecfdf3; color: #027a48; }
+        .status-badge.rejected { background: #fef3f2; color: #b42318; }
+        .status-badge.discarded { background: #f0f2f5; color: #667085; }
+
+        .avatar-stack {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .avatar-stack img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .avatar-stack .name { font-weight: 500; color: #1d2939; }
+        .avatar-stack .sub { font-size: 12px; color: #98A2B3; }
+
+        /* Action Buttons */
+        .btn-action {
+            padding: 4px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            margin: 0 2px;
+        }
+        .btn-action.approve {
+            background: #ecfdf3;
+            color: #027a48;
+        }
+        .btn-action.approve:hover { background: #d1fadf; }
+        .btn-action.reject {
+            background: #fef3f2;
+            color: #b42318;
+        }
+        .btn-action.reject:hover { background: #fde8e6; }
+        .btn-action.view {
+            background: #f0f4ff;
+            color: #3866FF;
+        }
+        .btn-action.view:hover { background: #e0e8ff; }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .pagination .info { font-size: 13px; color: #667085; }
+        .pagination .pages { display: flex; gap: 4px; }
+        .pagination .pages button {
+            padding: 6px 12px;
+            border: 1px solid #d0d5dd;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            font-size: 13px;
+            color: #344054;
+        }
+        .pagination .pages button.active {
+            background: #3866FF;
+            color: white;
+            border-color: #3866FF;
+        }
+        .pagination .pages button:hover:not(.active) { background: #f5f7fb; }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            color: #98A2B3;
+            gap: 12px;
+        }
+        .empty-state i { font-size: 48px; opacity: 0.3; }
+        .empty-state span { font-weight: 500; }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #667085;
+            padding: 20px 24px 16px;
+            border-top: 1px solid #eef1f4;
+            margin-top: 24px;
+        }
+        .footer a { color: #3866FF; text-decoration: none; }
+
+        /* Loading */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,0.7);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+        .loading-overlay .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #eef1f4;
+            border-top-color: #3866FF;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .navbar-menu { display: none; }
+            .container { padding: 16px; }
+            .filters { flex-direction: column; }
+            .filters input, .filters select, .filters .btn-search { width: 100%; }
+        }
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .pagination { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <i class="fas fa-bars" style="font-size:22px; color:#667085; cursor:pointer;"></i>
+            <img class="logo" src="https://d3bzmy4d3wmab2.cloudfront.net/Production/PihrDocument/appimages/default/9907b94f-acf5-40fc-9ee9-466efc8e6594.png" alt="PiHR" />
+            <div class="navbar-menu">
+                <span class="active">Attendance</span>
+                <span>Leave</span>
+                <span>Salary</span>
+                <span>Employee</span>
+                <span>Settings</span>
+            </div>
+        </div>
+        <div class="navbar-right">
+            <i class="fas fa-search"></i>
+            <i class="fas fa-bell"></i>
+            <i class="fas fa-bookmark"></i>
+            <i class="fas fa-heart"></i>
+            <div class="avatar">A</div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        Attendance <i class="fas fa-chevron-right" style="font-size:10px; margin:0 8px;"></i>
+        Operation <i class="fas fa-chevron-right" style="font-size:10px; margin:0 8px;"></i>
+        <span>Attendance Approval</span>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <h1 class="page-title">✅ Attendance Approval</h1>
+        <p class="page-subtitle">Review and manage attendance approval requests</p>
+
+        <!-- Stats -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="icon pending"><i class="fas fa-clock"></i></div>
+                <div class="info">
+                    <h4>Pending</h4>
+                    <div class="value" id="pendingCount">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="icon approved"><i class="fas fa-check-circle"></i></div>
+                <div class="info">
+                    <h4>Approved</h4>
+                    <div class="value" id="approvedCount">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="icon rejected"><i class="fas fa-times-circle"></i></div>
+                <div class="info">
+                    <h4>Rejected</h4>
+                    <div class="value" id="rejectedCount">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="icon total"><i class="fas fa-list"></i></div>
+                <div class="info">
+                    <h4>Total</h4>
+                    <div class="value" id="totalCount">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <input type="text" id="searchInput" placeholder="Search employee..." />
+            <select id="statusFilter">
+                <option value="">All Status</option>
+                <option value="1">Pending</option>
+                <option value="2">Approved</option>
+                <option value="3">Rejected</option>
+                <option value="4">Discarded</option>
+            </select>
+            <input type="text" id="fromDate" placeholder="From Date (DD-MM-YYYY)" />
+            <input type="text" id="toDate" placeholder="To Date (DD-MM-YYYY)" />
+            <button class="btn-search" onclick="loadApprovals()">
+                <i class="fas fa-search"></i> Search
+            </button>
+            <button class="btn-search" style="background:#f0f2f5;color:#344054;" onclick="resetFilters()">
+                <i class="fas fa-undo"></i> Reset
+            </button>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+            <div id="tableContent">
+                <div class="empty-state">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>Loading approvals...</span>
+                </div>
+            </div>
+            <div class="pagination">
+                <div class="info" id="paginationInfo">Showing 0-0 of 0</div>
+                <div class="pages" id="paginationButtons"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        For support please call +8809606881188 or mail : support@pihr.xyz<br/>
+        @2026 Developed &amp; Maintained by <a href="http://www.vivasoftltd.com" target="_blank">Vivasoft Limited</a>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        let currentPage = 1;
+        let pageSize = 10;
+        let totalRecords = 0;
+
+        // ============================
+        // LOAD APPROVALS
+        // ============================
+        async function loadApprovals(page = 1) {
+            const loading = document.getElementById('loadingOverlay');
+            loading.style.display = 'flex';
+
+            try {
+                const search = document.getElementById('searchInput').value;
+                const status = document.getElementById('statusFilter').value;
+                const fromDate = document.getElementById('fromDate').value;
+                const toDate = document.getElementById('toDate').value;
+
+                let url = `/api/attendance/approvals?page_size=${pageSize}&page_number=${page}`;
+                if (search) url += `&q=${encodeURIComponent(search)}`;
+                if (status) url += `&status=${status}`;
+                if (fromDate) url += `&from_date=${fromDate}`;
+                if (toDate) url += `&to_date=${toDate}`;
+
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data && data.data) {
+                    renderTable(data.data, data.page || {});
+                    updateStats(data.data);
+                } else {
+                    document.getElementById('tableContent').innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <span>No approval requests found</span>
+                        </div>
+                    `;
+                }
+
+            } catch (error) {
+                console.error('Error loading approvals:', error);
+                document.getElementById('tableContent').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-circle" style="color:#f04438;"></i>
+                        <span>Error loading data. Please try again.</span>
+                    </div>
+                `;
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // ============================
+        // RENDER TABLE
+        // ============================
+        function renderTable(data, page) {
+            const container = document.getElementById('tableContent');
+
+            if (!data || data.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <span>No approval requests found</span>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Date</th>
+                            <th>In Time</th>
+                            <th>Out Time</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            data.forEach(item => {
+                const statusClass = (item.status || '').toLowerCase();
+                const statusText = item.status || 'Pending';
+
+                html += `
+                    <tr>
+                        <td>
+                            <div class="avatar-stack">
+                                <img src="${item.profile_image || 'https://ik.imagekit.io/bwh9zd8ujsy/user.png'}" />
+                                <div>
+                                    <div class="name">${item.employee_name || 'Unknown'}</div>
+                                    <div class="sub">${item.designation || ''}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${item.date || item.attendance_date || ''}</td>
+                        <td>${item.in_time || '_'}</td>
+                        <td>${item.out_time || '_'}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>${item.remarks || '-'}</td>
+                        <td>
+                            ${statusClass === 'pending' ? `
+                                <button class="btn-action approve" onclick="approveRequest(${item.id})">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                                <button class="btn-action reject" onclick="rejectRequest(${item.id})">
+                                    <i class="fas fa-times"></i> Reject
+                                </button>
+                            ` : `
+                                <button class="btn-action view" onclick="viewRequest(${item.id})">
+                                    <i class="fas fa-eye"></i> View
+                                </button>
+                            `}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+
+            // Pagination
+            const total = page.total || data.length;
+            totalRecords = total;
+            const totalPages = Math.ceil(total / pageSize);
+
+            document.getElementById('paginationInfo').textContent =
+                `Showing ${((page.page_number - 1) * pageSize) + 1}-${Math.min(page.page_number * pageSize, total)} of ${total}`;
+
+            let pagesHtml = '';
+            for (let i = 1; i <= totalPages && i <= 5; i++) {
+                pagesHtml += `<button class="${i === page.page_number ? 'active' : ''}" onclick="loadApprovals(${i})">${i}</button>`;
+            }
+            document.getElementById('paginationButtons').innerHTML = pagesHtml;
+        }
+
+        // ============================
+        // UPDATE STATS
+        // ============================
+        function updateStats(data) {
+            let pending = 0, approved = 0, rejected = 0, total = data.length;
+
+            data.forEach(item => {
+                const status = (item.status || '').toLowerCase();
+                if (status === 'pending') pending++;
+                else if (status === 'approved') approved++;
+                else if (status === 'rejected') rejected++;
+            });
+
+            document.getElementById('pendingCount').textContent = pending;
+            document.getElementById('approvedCount').textContent = approved;
+            document.getElementById('rejectedCount').textContent = rejected;
+            document.getElementById('totalCount').textContent = total;
+        }
+
+        // ============================
+        // APPROVE / REJECT
+        // ============================
+        async function approveRequest(id) {
+            if (!confirm('Are you sure you want to approve this request?')) return;
+
+            try {
+                const response = await fetch('/api/attendance/approvals/approve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id, remarks: 'Approved' })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    loadApprovals(currentPage);
+                } else {
+                    alert('Error: ' + (result.message || 'Failed to approve'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        async function rejectRequest(id) {
+            const remarks = prompt('Enter rejection remarks:', 'Rejected');
+            if (remarks === null) return;
+
+            try {
+                const response = await fetch('/api/attendance/approvals/reject', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id, remarks })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    loadApprovals(currentPage);
+                } else {
+                    alert('Error: ' + (result.message || 'Failed to reject'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function viewRequest(id) {
+            alert(`Viewing request #${id} - Details will be shown here`);
+        }
+
+        // ============================
+        // RESET FILTERS
+        // ============================
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('fromDate').value = '';
+            document.getElementById('toDate').value = '';
+            loadApprovals(1);
+        }
+
+        // ============================
+        // INIT
+        // ============================
+        document.addEventListener('DOMContentLoaded', function() {
+            loadApprovals(1);
+
+            // Enter key for search
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') loadApprovals(1);
+            });
+        });
+    </script>
+
+</body>
+</html>
